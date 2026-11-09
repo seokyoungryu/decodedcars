@@ -4,6 +4,7 @@
 // "준비 중" 페이지를 빌드 결과(dist/)에서 숫자로 확인한다. ✗가 하나라도 있으면 신청하지 않는다.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { isNoindexHtml } from './lib/noindex.mjs';
 
 const OUT = 'dist';
 if (!existsSync(OUT)) {
@@ -68,7 +69,7 @@ for (const file of files) {
   url = url === '/index' ? '/' : url.replace(/\/index$/, '');
   if (url === '/404') continue;
   const html = readFileSync(file, 'utf8');
-  if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
+  if (isNoindexHtml(html)) continue;
   const canonical = /<link rel="canonical" href="https?:\/\/[^/"]+([^"]*)"/.exec(html)?.[1] ?? null;
   if (canonical === null) bad(`대표 주소(canonical)가 없음: ${url}`);
   else if ((canonical || '/') !== url) bad(`대표 주소가 자기 주소가 아님: ${url} → ${canonical}`);
